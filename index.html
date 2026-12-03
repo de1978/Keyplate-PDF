@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="de" data-title-de="Proofline PDF" data-title-en="Proofline PDF">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Proofline PDF</title>
+<style>
+:root {
+  --bg: #F1F1F3; --sheet: #FFFFFF; --card: #F7F7F9; --text: #1C1C1E; --muted: #5E5E66;
+  --border: #DADADE; --accent: #1B63E0; --selected: #E6EEFD; --on-accent: #FFFFFF;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #19191C; --sheet: #26262A; --card: #2E2E33; --text: #F2F2F4; --muted: #AEAEB6;
+    --border: #3C3C43; --accent: #4B8BF5; --selected: #233A63; --on-accent: #0E1626;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+[hidden] { display: none !important; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+/* Der Bogen: Inhalt liegt wie eine Seite auf der Montagefläche, mit Schnittmarken an den Ecken. */
+.sheet {
+  position: relative; max-width: 760px; margin: 56px auto 28px; padding: 40px 48px 48px;
+  background: var(--sheet); border: 1px solid var(--border); border-radius: 4px;
+}
+.crop { position: absolute; width: 26px; height: 26px; pointer-events: none; }
+.crop::before, .crop::after { content: ""; position: absolute; background: var(--muted); }
+.crop::before { width: 16px; height: 1px; }
+.crop::after { width: 1px; height: 16px; }
+.crop.tl { left: -27px; top: -27px; }   .crop.tl::before { left: 0; bottom: 0; }    .crop.tl::after { right: 0; top: 0; }
+.crop.tr { right: -27px; top: -27px; }  .crop.tr::before { right: 0; bottom: 0; }   .crop.tr::after { left: 0; top: 0; }
+.crop.bl { left: -27px; bottom: -27px; } .crop.bl::before { left: 0; top: 0; }      .crop.bl::after { right: 0; bottom: 0; }
+.crop.br { right: -27px; bottom: -27px; } .crop.br::before { right: 0; top: 0; }    .crop.br::after { left: 0; bottom: 0; }
+
+/* Farbkontrollstreifen wie am Rand eines Druckbogens. */
+.strip { display: flex; gap: 0; }
+.strip i { display: block; width: 18px; height: 18px; }
+.strip i:nth-child(1) { background: #00AEEF; }
+.strip i:nth-child(2) { background: #EC008C; }
+.strip i:nth-child(3) { background: #F5D800; }
+.strip i:nth-child(4) { background: #1C1C1E; }
+.strip i:nth-child(5) { background: #00AEEF; opacity: .5; }
+.strip i:nth-child(6) { background: #EC008C; opacity: .5; }
+.strip i:nth-child(7) { background: #F5D800; opacity: .5; }
+.strip i:nth-child(8) { background: #8E8E93; }
+@media (prefers-color-scheme: dark) { .strip i:nth-child(4) { background: #000; outline: 1px solid var(--border); outline-offset: -1px; } }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 30px; }
+.lang { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; padding: 3px; background: var(--card); }
+.lang button {
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); background: none; border: 0;
+  padding: 5px 13px; border-radius: 999px; cursor: pointer;
+}
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+.brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+.brand img { width: 52px; height: 52px; border-radius: 12px; display: block; }
+.brand b {
+  font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 26px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1;
+}
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 34px; }
+nav a {
+  text-decoration: none; font-size: 15px; font-weight: 600; color: var(--text);
+  padding: 9px 16px; border-radius: 999px; border: 1px solid var(--border); background: var(--card);
+}
+nav a[aria-current="page"] { background: var(--selected); border-color: var(--accent); color: var(--accent); }
+
+h1, h2 { font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -0.01em; }
+h1 { font-size: 34px; line-height: 1.15; font-weight: 700; margin: 0 0 12px; }
+h2 { font-size: 22px; line-height: 1.25; font-weight: 700; margin: 38px 0 10px; }
+p, ul, ol { margin: 0 0 14px; max-width: 64ch; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 6px; }
+.lead { font-size: 19px; color: var(--muted); }
+.note { font-size: 14px; color: var(--muted); }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px 22px; margin: 22px 0; }
+.card p:last-child { margin-bottom: 0; }
+.button {
+  display: inline-block; text-decoration: none; font-weight: 600; color: var(--on-accent); background: var(--accent);
+  padding: 13px 22px; border-radius: 16px; margin: 4px 0 10px;
+}
+.mail { font-weight: 600; word-break: break-all; }
+
+details { border-top: 1px solid var(--border); padding: 4px 0; max-width: 64ch; }
+details:last-of-type { border-bottom: 1px solid var(--border); }
+summary { cursor: pointer; font-weight: 600; padding: 12px 0; list-style-position: outside; }
+details > p, details > ul, details > ol { margin-top: 2px; }
+
+footer { max-width: 760px; margin: 0 auto 56px; padding: 0 48px; font-size: 14px; color: var(--muted); }
+footer p { margin-bottom: 6px; max-width: none; }
+
+@media (max-width: 860px) {
+  .sheet { margin: 34px 30px 24px; padding: 28px 22px 34px; }
+  .crop { transform: scale(.8); }
+  .crop.tl { left: -23px; top: -23px; } .crop.tr { right: -23px; top: -23px; }
+  .crop.bl { left: -23px; bottom: -23px; } .crop.br { right: -23px; bottom: -23px; }
+  footer { padding: 0 30px; }
+  h1 { font-size: 29px; }
+  .brand b { font-size: 23px; }
+}
+@media print { body { background: #fff; } .sheet { border: 0; margin: 0; } .crop, .lang, nav { display: none; } }
+</style>
+<noscript><style>[data-lang][hidden] { display: block !important; } .lang { display: none; }</style></noscript>
+</head>
+<body>
+<main class="sheet">
+  <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+  <div class="top">
+    <div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" data-set-lang="de" aria-pressed="true">Deutsch</button>
+      <button type="button" data-set-lang="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+  <a class="brand" href="index.html" data-page="index.html">
+    <img src="icon.png" alt="" onerror="this.remove()">
+    <b>Proofline PDF</b>
+  </a>
+  <nav aria-label="Seiten / Pages">
+    <a href="index.html" data-page="index.html" aria-current="page"><span data-lang="de">Überblick</span><span data-lang="en" hidden>Overview</span></a>
+    <a href="support.html" data-page="support.html"><span data-lang="de">Support</span><span data-lang="en" hidden>Support</span></a>
+    <a href="privacy.html" data-page="privacy.html"><span data-lang="de">Datenschutz</span><span data-lang="en" hidden>Privacy</span></a>
+  </nav>
+<div data-lang="de">
+  <h1>PDFs auf Druckfähigkeit prüfen</h1>
+  <p class="lead">Proofline PDF ist ein Prüfplatz für Druckdaten auf iPad und iPhone. Alles bleibt auf deinem Gerät.</p>
+  <ul>
+    <li>Separationsvorschau mit Schmuckfarben, Überdruckenvorschau und Farbmesser</li>
+    <li>Preflight, Farbprofile und Softproof</li>
+    <li>Strecken und Flächen messen, Barcodes lesen und prüfen</li>
+    <li>Kommentieren, Seiten ordnen und exportieren</li>
+  </ul>
+  <div class="card">
+    <p><strong>Hilfe gebraucht?</strong> Auf der Seite <a href="support.html" data-page="support.html">Support</a> stehen Antworten auf häufige Fragen und die Kontaktadresse.</p>
+    <p><strong>Was passiert mit meinen Daten?</strong> Das steht in der <a href="privacy.html" data-page="privacy.html">Datenschutzerklärung</a>.</p>
+  </div>
+</div>
+<div data-lang="en" hidden>
+  <h1>Check PDFs for print readiness</h1>
+  <p class="lead">Proofline PDF is a proofing desk for print files on iPad and iPhone. Everything stays on your device.</p>
+  <ul>
+    <li>Separation preview with spot colours, overprint preview and colour meter</li>
+    <li>Preflight, colour profiles and soft proof</li>
+    <li>Measure distances and areas, read and check barcodes</li>
+    <li>Comment, organise pages and export</li>
+  </ul>
+  <div class="card">
+    <p><strong>Need help?</strong> The <a href="support.html" data-page="support.html">Support</a> page has answers to common questions and the contact address.</p>
+    <p><strong>What happens to my data?</strong> See the <a href="privacy.html" data-page="privacy.html">privacy policy</a>.</p>
+  </div>
+</div>
+</main>
+<footer>
+<div data-lang="de"><p><strong>Impressum</strong></p><p>Daniel Ender, Im Tannenfeld 18, 6812 Meiningen, Österreich</p><p>E-Mail: <a href="mailto:signalix.support@icloud.com">signalix.support@icloud.com</a></p></div>
+<div data-lang="en" hidden><p><strong>Legal notice</strong></p><p>Daniel Ender, Im Tannenfeld 18, 6812 Meiningen, Austria</p><p>Email: <a href="mailto:signalix.support@icloud.com">signalix.support@icloud.com</a></p></div>
+</footer>
+<script>
+(function () {
+  var asked = null;
+  try { asked = new URLSearchParams(window.location.search).get('lang'); } catch (error) {}
+  var browser = (navigator.language || 'de').toLowerCase();
+  var language = (asked === 'de' || asked === 'en') ? asked : (browser.indexOf('de') === 0 ? 'de' : 'en');
+  function show(next) {
+    document.documentElement.lang = next;
+    document.querySelectorAll('[data-lang]').forEach(function (element) {
+      element.hidden = element.getAttribute('data-lang') !== next;
+    });
+    document.querySelectorAll('[data-set-lang]').forEach(function (button) {
+      button.setAttribute('aria-pressed', button.getAttribute('data-set-lang') === next ? 'true' : 'false');
+    });
+    document.querySelectorAll('a[data-page]').forEach(function (link) {
+      link.href = link.getAttribute('data-page') + (next === 'en' ? '?lang=en' : '');
+    });
+    var title = document.documentElement.getAttribute('data-title-' + next);
+    if (title) { document.title = title; }
+  }
+  document.querySelectorAll('[data-set-lang]').forEach(function (button) {
+    button.addEventListener('click', function () { show(button.getAttribute('data-set-lang')); });
+  });
+  show(language);
+})();
+</script>
+</body>
+</html>
